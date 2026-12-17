@@ -143,6 +143,13 @@ python main.py --mode offline search 'Tesla AND (Cybercab OR robotaxi)' --search
 python main.py --mode live search 'Tesla AND (Cybercab OR robotaxi)' --search-in title,description
 ```
 
+### Run the tests
+
+```bash
+python -m pytest -q                                  # offline: no Lehmus, no NewsAPI
+python -m pytest --lehmus tests/test_lehmus.py -v    # also test the agents on Lehmus (VPN, ~20 requests)
+```
+
 ### Run options
 
 ```bash

@@ -383,6 +383,9 @@ How the system works today is described in `DEVELOPMENT.md`; the database in
   workflow offline.
 - **Why.** Fast feedback without quota or VPN, and regressions of the observed
   failures stay fixed.
+- **Plus opt-in behaviour tests on the real model** (`pytest --lehmus`): each
+  agent on its own with the fictional corpus as fixed news (known right
+  answers), then the whole pipeline; request-capped, no NewsAPI requests.
 
 ---
 

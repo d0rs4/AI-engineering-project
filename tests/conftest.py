@@ -1,6 +1,9 @@
 import json
+import os
+import socket
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 import pytest
 
@@ -68,3 +71,68 @@ class FakeNewsApi(NewsProvider):
 @pytest.fixture
 def fake_provider(sample_raw) -> FakeNewsApi:
     return FakeNewsApi(sample_raw)
+
+
+# --------------------------------------------------------------------------- #
+# opt-in tests against the real Lehmus model (tests/test_lehmus.py)
+# --------------------------------------------------------------------------- #
+LEHMUS_CALLS: list[str] = []          # every HTTP request sent to Lehmus in this session
+
+
+def pytest_addoption(parser):
+    parser.addoption("--lehmus", action="store_true",
+                     help="also run the tests that call the real Lehmus model (VPN needed)")
+
+
+def pytest_collection_modifyitems(config, items):
+    if config.getoption("--lehmus"):
+        return
+    skip = pytest.mark.skip(reason="calls Lehmus: run with `pytest --lehmus`")
+    for item in items:
+        if "lehmus" in item.keywords:
+            item.add_marker(skip)
+
+
+def pytest_terminal_summary(terminalreporter):
+    if LEHMUS_CALLS:
+        terminalreporter.write_line(f"Lehmus HTTP requests in this test session: {len(LEHMUS_CALLS)}")
+
+
+@pytest.fixture
+def lehmus_client():
+    """An Agent Framework client for Lehmus that counts requests and refuses more
+    than LEHMUS_TEST_MAX_CALLS (default 40) in one test session. A new client per
+    test: each test runs its own event loop, and an HTTP client cannot outlive it."""
+    import httpx2
+    from agent_framework.openai import OpenAIChatClient
+    from openai import AsyncOpenAI
+
+    settings = Settings.from_env()
+    if not settings.llm_api_key:
+        pytest.skip("LEHMUS_API_KEY is not set")
+    host = urlparse(settings.llm_base_url).hostname
+    try:
+        socket.create_connection((host, 443), timeout=5).close()
+    except OSError:
+        pytest.skip(f"cannot reach {host}: University VPN not connected?")
+    cap = int(os.environ.get("LEHMUS_TEST_MAX_CALLS", "40"))
+
+    async def count(request):
+        if len(LEHMUS_CALLS) >= cap:
+            raise RuntimeError(f"Lehmus test call cap ({cap}) reached; request refused")
+        LEHMUS_CALLS.append(request.url.path)
+
+    http = httpx2.AsyncClient(event_hooks={"request": [count]}, timeout=180)
+    oai = AsyncOpenAI(api_key=settings.llm_api_key, base_url=settings.llm_base_url,
+                      http_client=http, max_retries=0)
+    return OpenAIChatClient(model=settings.llm_model, async_client=oai)
+
+
+@pytest.fixture
+def lehmus_settings(tmp_path) -> Settings:
+    """Real model settings from .env, but news from a temporary offline store."""
+    s = Settings.from_env()
+    s.db_path, s.log_dir, s.results_dir = (tmp_path / "news.sqlite3", tmp_path / "logs",
+                                           tmp_path / "results")
+    s.news_mode, s.cache_ttl_hours = "offline", 0
+    return s

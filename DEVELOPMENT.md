@@ -29,8 +29,25 @@ what is still missing. See `README.md` for the project idea,
 # live news (uses NewsAPI quota)
 .venv/bin/python main.py --mode live run "What has Tesla launched or announced recently?"
 
-.venv/bin/python -m pytest -q
+.venv/bin/python -m pytest -q                                   # no network, no LLM (Lehmus tests skipped)
+.venv/bin/python -m pytest --lehmus tests/test_lehmus.py -v      # + behaviour tests on the real Lehmus model
 ```
+
+`tests/test_lehmus.py` (opt-in with `--lehmus`, VPN needed, ~20 Lehmus requests,
+capped at `LEHMUS_TEST_MAX_CALLS`=40, no NewsAPI requests) runs each agent on
+the fictional sample corpus, where the right answers are known:
+
+| Test | Checks |
+|---|---|
+| Collector searches and submits | at least one search, answer via `submit_search_report` (no fallbacks), focus terms cover company + shares, the share-price articles were found |
+| Collector, news source unavailable | stops searching after the error, submits `searching_possible: false` |
+| Analyst, obvious cases | every candidate scored, no invented refs, share-price articles ≥ 7, off-topic ≤ 3, snippet-only match ≥ 5 |
+| Analyst, searching impossible | ends the loop (`sufficient: true`) |
+| Reporter | one item per article, no numbers that are not in the article texts |
+| Whole pipeline | digest produced, the Analyst ended the loop, share-price articles in the digest, off-topic not |
+
+LLM output varies, so these check behaviour that must always hold, not wording.
+First run (2026-12-17): 6/6 passed, 18 Lehmus requests.
 
 `samples/synthetic_newsapi_corpus.json` is **made-up data** (fictional
 companies, outlets and places) in the NewsAPI response format, plus three junk
