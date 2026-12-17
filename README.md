@@ -14,15 +14,18 @@ See [assignment documentation for more details](./docs/assignment.md)
 ```mermaid
 flowchart TB
     User --> Collector
-    Collector -- search_news --> News[(NewsAPI / local cache)]
-    Collector --> Analyst
+    Collector -- "search_news (up to 3 per round)" --> News[(NewsAPI / local cache)]
+    News -- "results" --> Collector
+    Collector -- "submit_search_report (when it has enough)" --> Analyst
     Analyst -- "not enough: feedback" --> Collector
     Analyst -- "enough" --> Reporter
     Reporter --> Result
 ```
 
-- **Collector** turns your request into news searches (`search_news` tool) and
-  submits a short description of what you are looking for.
+- **Collector** turns your request into news searches (`search_news` tool). It
+  searches as many times as it needs within the per-round limit, then submits
+  its answer (`submit_search_report`): a short description of what you are
+  looking for.
 - **Analyst** scores every article found (0–10, with a reason) and decides
   whether the Collector should search again or the results are good enough.
 - **Reporter** summarises the best five articles into a digest.
@@ -41,9 +44,21 @@ from [NewsAPI.org](https://newsapi.org).
 - A **Lehmus API key** and the **University of Oulu VPN** (the agents' model runs on Lehmus)
 - A free **NewsAPI key**: register at <https://newsapi.org/register> (one key per person)
 
+### 0. Prerequisites
+
+Get a developer API key from https://newsapi.org/register
+* We cannot provide API keys to users
+* We cannot provide news articles, since sharing to 3rd parties is against the API TOS
+
+Clone or download this repo to you workspace.
+* If downloaded as a zip file, unzip it
+
 ### 1. Install
 
 ```bash
+# Move to the project directory
+cd AI-engineering-project
+
 # Create a new python virtual environment and install packages
 python3 -m venv .venv
 
@@ -55,6 +70,8 @@ pip install -r requirements.txt
 ```
 
 ### 2. Configure
+
+Copy the example environment
 
 ```bash
 cp .env.example .env
