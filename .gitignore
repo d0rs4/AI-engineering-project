@@ -1,0 +1,15 @@
+.idea/
+.venv/
+__pycache__
+
+.env
+
+# local article store (contains fetched news content; do not publish)
+src/cache/*.sqlite3*
+.pytest_cache/
+
+# NewsAPI data must not be published (NewsAPI terms): example responses and generated digests
+docs/news-api-example/*.json
+results/
+# run logs contain article titles and model output
+logs/

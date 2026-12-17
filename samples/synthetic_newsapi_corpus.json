@@ -1,0 +1,228 @@
+{
+  "_comment": "SYNTHETIC TEST DATA. All companies, people, places, sources and events are fictional. Shaped like a NewsAPI.org /v2/everything response. The last three items are junk that the parser must drop (Google News bundle, [Removed] item, duplicate title).",
+  "status": "ok",
+  "totalResults": 17,
+  "articles": [
+    {
+      "source": {
+        "id": null,
+        "name": "Northern Business Review"
+      },
+      "author": "Anna Berg",
+      "title": "Voltara Motors misses quarterly delivery targets",
+      "description": "The electric carmaker delivered 182,000 vehicles, below its own guidance of 200,000.",
+      "url": "https://businessreview.example/2026/12/14/voltara-misses-delivery-targets",
+      "urlToImage": "https://businessreview.example/img/voltara-misses-delivery-targets.jpg",
+      "publishedAt": "2026-12-14T07:30:00Z",
+      "content": "Voltara Motors delivered 182,000 vehicles in the quarter, below the 200,000 it had guided for. The company blamed a parts shortage. Shares in Voltara Motors fell 8% in early trading after the figures… [+2650 chars]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "EV Weekly"
+      },
+      "author": null,
+      "title": "Electric car sales slow across Europe",
+      "description": "Registrations of battery cars grew at their slowest pace in four years as <b>subsidies</b> ended.",
+      "url": "https://evweekly.example/2026/12/12/ev-sales-slow-europe",
+      "urlToImage": "https://evweekly.example/img/ev-sales-slow-europe.jpg",
+      "publishedAt": "2026-12-12T09:00:00Z",
+      "content": "Sales of battery electric cars rose only 3% in November as subsidies ended. Makers responded with price cuts; Voltara Motors shares fell 3% after it cut prices on its two best-selling models in Europ… [+3120 chars]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "Northern Business Review"
+      },
+      "author": "Jonas Ek",
+      "title": "Tech stocks rally as rate cut hopes grow",
+      "description": "Technology and growth stocks led the market higher on hopes of early rate cuts.",
+      "url": "https://businessreview.example/2026/12/10/tech-stocks-rally",
+      "urlToImage": "https://businessreview.example/img/tech-stocks-rally.jpg",
+      "publishedAt": "2026-12-10T16:45:00Z",
+      "content": "Stock markets rose on Wednesday as investors bet on early interest rate cuts. Technology companies led the gains. Among carmakers, Voltara Motors shares rose 5%, recovering part of last week's fall.… [+1980 chars]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "Kestria Herald"
+      },
+      "author": "Mira Saari",
+      "title": "Voltara Motors to build new factory in Kestria",
+      "description": "The plant near Port Aldin will employ 3,000 people and open in 2028.",
+      "url": "https://www.kestriaherald.example/2026/12/09/voltara-new-factory",
+      "urlToImage": "https://www.kestriaherald.example/img/voltara-new-factory.jpg",
+      "publishedAt": "2026-12-09T10:15:00Z",
+      "content": "Voltara Motors will build a new assembly plant near Port Aldin, the company announced on Tuesday. The factory is expected to employ 3,000 people and produce up to 250,000 vehicles a year from 2028.… [+2410 chars]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "Tech Ledger"
+      },
+      "author": "Leo Varga",
+      "title": "Voltara Motors signs battery supply deal with Ostra Cells",
+      "description": "Five-year agreement secures battery cells for the upcoming compact model.",
+      "url": "https://techledger.example/2026/12/06/voltara-ostra-battery-deal",
+      "urlToImage": "https://techledger.example/img/voltara-ostra-battery-deal.jpg",
+      "publishedAt": "2026-12-06T08:00:00Z",
+      "content": "Voltara Motors has signed a five-year agreement with battery maker Ostra Cells to supply cells for its upcoming compact electric car. The deal is worth an estimated 4bn over its lifetime, analysts sa… [+2200 chars]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "Tech Ledger"
+      },
+      "author": "Leo Varga",
+      "title": "Voltara Motors recalls 40,000 cars over braking software",
+      "description": "The fix will be delivered as an over-the-air software update.",
+      "url": "https://techledger.example/2026/12/03/voltara-recall-braking-software",
+      "urlToImage": "https://techledger.example/img/voltara-recall-braking-software.jpg",
+      "publishedAt": "2026-12-03T12:30:00Z",
+      "content": "Voltara Motors is recalling about 40,000 vehicles because of a fault in software that controls regenerative braking. No accidents have been linked to the fault, and the fix will arrive over the air.… [+1650 chars]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "Northern Business Review"
+      },
+      "author": "Anna Berg",
+      "title": "Voltara Motors boss: 'We are building for the long term'",
+      "description": "Chief executive Mira Halden defends the company's spending plans to investors.",
+      "url": "https://businessreview.example/2026/11/28/voltara-boss-long-term",
+      "urlToImage": "https://businessreview.example/img/voltara-boss-long-term.jpg",
+      "publishedAt": "2026-11-28T14:00:00Z",
+      "content": "Voltara Motors' chief executive, Mira Halden, said the company would not cut investment despite a weaker market. Investors should judge it over a decade, she said. Shares in Voltara are down 20% this… [+2890 chars]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "Kestria Herald"
+      },
+      "author": "Mira Saari",
+      "title": "Kestria central bank holds interest rates at 3.5%",
+      "description": "Policymakers signal that cuts could come in the spring.",
+      "url": "https://www.kestriaherald.example/2026/12/11/central-bank-holds-rates",
+      "urlToImage": "https://www.kestriaherald.example/img/central-bank-holds-rates.jpg",
+      "publishedAt": "2026-12-11T11:00:00Z",
+      "content": "The Bank of Kestria kept its main interest rate at 3.5% on Thursday, in line with expectations. The governor said inflation had fallen faster than expected and that cuts could come in the spring.… [+1740 chars]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "Kestria Herald"
+      },
+      "author": null,
+      "title": "Kestria unemployment rises to 6.1%",
+      "description": "Construction and retail lost the most jobs in November.",
+      "url": "https://www.kestriaherald.example/2026/12/08/unemployment-rises",
+      "urlToImage": "https://www.kestriaherald.example/img/unemployment-rises.jpg",
+      "publishedAt": "2026-12-08T09:30:00Z",
+      "content": "Unemployment in Kestria rose to 6.1% in November, from 5.8% a month earlier. Construction and retail were hit hardest. The government said the planned Voltara Motors factory would create jobs from 20… [+1320 chars]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "Tech Ledger"
+      },
+      "author": "Ines Moro",
+      "title": "Northern Union parliament approves AI safety act",
+      "description": "New rules require independent audits for high-risk AI systems.",
+      "url": "https://techledger.example/2026/12/13/ai-safety-act-approved",
+      "urlToImage": "https://techledger.example/img/ai-safety-act-approved.jpg",
+      "publishedAt": "2026-12-13T15:20:00Z",
+      "content": "The Northern Union parliament has approved an AI safety act that requires independent audits for high-risk AI systems. Companies will have two years to comply, and fines can reach 5% of global turnov… [+3400 chars]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "Tech Ledger"
+      },
+      "author": "Ines Moro",
+      "title": "Small AI startups fear cost of new audit rules",
+      "description": "Founders say compliance could cost more than they earn.",
+      "url": "https://techledger.example/2026/12/05/ai-startups-fear-audit-costs",
+      "urlToImage": "https://techledger.example/img/ai-startups-fear-audit-costs.jpg",
+      "publishedAt": "2026-12-05T07:45:00Z",
+      "content": "Founders of small AI companies in the Northern Union say the proposed audit rules could cost more than their annual revenue. The draft AI safety act includes a lighter regime for small firms, critics… [+2050 chars]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "Kestria Herald"
+      },
+      "author": "Pia Lund",
+      "title": "Southern summer starts with record temperatures",
+      "description": "Several cities broke their December heat records this week.",
+      "url": "https://www.kestriaherald.example/2026/12/14/record-temperatures",
+      "urlToImage": "https://www.kestriaherald.example/img/record-temperatures.jpg",
+      "publishedAt": "2026-12-14T06:10:00Z",
+      "content": "Several cities in the southern hemisphere recorded their hottest December days on record this week. Scientists said the heat was consistent with a warming climate, and authorities issued fire warning… [+1500 chars]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "Northern Business Review"
+      },
+      "author": "Jonas Ek",
+      "title": "Kestria approves its largest offshore wind farm",
+      "description": "The 1.2GW project off the Aldin coast will power 900,000 homes.",
+      "url": "https://businessreview.example/2026/12/07/offshore-wind-approved",
+      "urlToImage": "https://businessreview.example/img/offshore-wind-approved.jpg",
+      "publishedAt": "2026-12-07T13:00:00Z",
+      "content": "Kestria's government has approved a 1.2GW offshore wind farm off the Aldin coast. The developer, Westerly Energy, said construction would start in 2027. Shares in Westerly Energy rose 4% on the news.… [+1880 chars]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "Aldin Sport"
+      },
+      "author": "Tom Rask",
+      "title": "Port Aldin United go top after late winner",
+      "description": "Three teams are separated by one point at the halfway mark.",
+      "url": "https://aldinsport.example/2026/12/15/port-aldin-go-top",
+      "urlToImage": "https://aldinsport.example/img/port-aldin-go-top.jpg",
+      "publishedAt": "2026-12-15T21:30:00Z",
+      "content": "Port Aldin United moved to the top of the Kestria league with a 2-1 win over Lindmark Rovers, scoring the winner in the 89th minute. Three teams are now separated by a single point at the halfway sta… [+1210 chars]"
+    },
+    {
+      "source": {
+        "id": "google-news",
+        "name": "Google News"
+      },
+      "author": null,
+      "title": "Voltara Motors shares slide after delivery miss - Northern Business Review",
+      "description": "<ol><li>Voltara Motors shares slide after delivery miss  Northern Business Review</li><li>Voltara misses targets  EV Weekly</li></ol>",
+      "url": "https://news.google.example/rss/articles/abc",
+      "urlToImage": "https://news.google.example/img/abc.jpg",
+      "publishedAt": "2026-12-14T09:00:00Z",
+      "content": "Voltara Motors shares slide after delivery miss"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "[Removed]"
+      },
+      "author": null,
+      "title": "[Removed]",
+      "description": "[Removed]",
+      "url": "https://removed.com",
+      "urlToImage": null,
+      "publishedAt": "1970-01-01T00:00:00Z",
+      "content": "[Removed]"
+    },
+    {
+      "source": {
+        "id": null,
+        "name": "Business Wire Copy"
+      },
+      "author": "Anna Berg",
+      "title": "Voltara Motors misses quarterly delivery targets",
+      "description": "The electric carmaker delivered 182,000 vehicles, below its own guidance of 200,000.",
+      "url": "https://wirecopy.example/voltara-misses-delivery-targets",
+      "urlToImage": "https://businessreview.example/img/voltara-misses-delivery-targets.jpg",
+      "publishedAt": "2026-12-14T07:30:00Z",
+      "content": "Voltara Motors delivered 182,000 vehicles in the quarter, below the 200,000 it had guided for. The company blamed a parts shortage. Shares in Voltara Motors fell 8% in early trading after the figures… [+2650 chars]"
+    }
+  ]
+}
