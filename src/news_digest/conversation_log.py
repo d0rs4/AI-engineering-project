@@ -23,6 +23,7 @@ from typing import Any, TextIO
 
 MAX_TEXT = 600          # longest agent text shown on one line
 MAX_TITLES = 8          # search result titles shown per search
+MAX_REASON = 160        # longest analyst reason shown per article
 
 
 def _short(text: Any, limit: int = MAX_TEXT) -> str:
@@ -82,6 +83,8 @@ def format_event(rec: dict[str, Any]) -> list[str]:
         if rec.get("error"):
             kind = f" [{rec['error_type']}]" if rec.get("error_type") else ""
             return [f"{who} <- {rec.get('tool')} ERROR{kind}: {_short(rec['error'])}"]
+        if rec.get("status"):
+            return [f"{who} <- {rec.get('tool')}: {rec['status']}"]
         quota = f" (API requests today {rec['quota']})" if rec.get("quota") else ""
         lines = [f"{who} <- {rec.get('tool')}: {rec.get('source')}, {rec.get('total_hits')} hits, "
                  f"{len(rec.get('refs') or [])} returned{quota}"]
@@ -133,10 +136,14 @@ def _agent_output(who: str, agent: str, out: dict[str, Any]) -> list[str]:
             lines.append(f"    criteria: {'; '.join(out['grading_criteria'])}")
         return lines
     if agent == "analyst":
-        scores = " ".join(f"{a.get('article_ref')}={a.get('score')}"
-                          for a in out.get("assessments") or [])
-        lines = [f"{who} scores: {scores or '(none)'}",
-                 f"    sufficient={out.get('sufficient')}"]
+        assessments = sorted(out.get("assessments") or [],
+                             key=lambda a: (-(a.get("score") or 0), str(a.get("article_ref"))))
+        lines = [f"{who} scores, best first ({len(assessments)} articles):" if assessments
+                 else f"{who} scores: (no new articles)"]
+        for a in assessments:
+            lines.append(f"    {a.get('article_ref')} {a.get('score'):>2}  "
+                         f"{_short(a.get('reason'), MAX_REASON)}")
+        lines.append(f"    sufficient={out.get('sufficient')}")
         if out.get("feedback_for_collector"):
             lines.append(f"    feedback: {_short(out['feedback_for_collector'])}")
         return lines

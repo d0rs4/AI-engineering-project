@@ -1,7 +1,9 @@
 # Development notes
 
 How the code is organised, how to develop without spending API quota, and
-what is still missing. See `README.md` for the project idea.
+what is still missing. See `README.md` for the project idea,
+`docs/decisions.md` for why things are the way they are, and
+`docs/database.md` for the SQLite tables.
 
 ## Status (2026-12-17)
 
@@ -210,6 +212,15 @@ In live mode:
   round's topic/focus terms or keywords from the request, so the Analyst never
   grades with empty focus terms.
 
+- **Collector answers with a tool** (`submit_search_report`, arguments =
+  `CollectorOutput`). Qwen attached a search to almost every message, even
+  after writing "I have enough… I'll stop searching" (5 of 9 runs on
+  2026-12-17). Its last tool call now *is* its answer: a MAF function
+  middleware (`SubmitEndsTurn`) ends the tool loop once the submission is
+  accepted, and the runner reads the answer from the call's arguments. Every
+  search result also shows `searches_left_this_round` and a `next_step` hint;
+  the search limit is no longer stated as a number in the prompt (it acted as
+  a target). A text answer with JSON is still accepted as a fallback.
 - **Prose instead of JSON** ("Here is my answer." with no JSON, same run): the
   formatter can only invent content from that, so an answer without any `{`
   also goes to the final-answer call. Broken JSON still goes to the formatter.

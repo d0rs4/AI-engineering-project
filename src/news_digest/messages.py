@@ -34,7 +34,7 @@ def collector_message(user_request: str, today: str, round_no: int, max_rounds: 
         ]))
         if accepted:
             parts.append("Articles already accepted by the analyst:\n" + _json(accepted))
-    parts.append("Run your searches with the search_news tool, then answer with the JSON object.")
+    parts.append("Search with the search_news tool, then call submit_search_report with your answer.")
     return "\n\n".join(parts)
 
 

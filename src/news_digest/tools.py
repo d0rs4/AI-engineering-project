@@ -243,7 +243,7 @@ class NewsToolbox:
                 return self._tool_error("search_news", *self.search_blocked())
             return self._tool_error(
                 "search_news", f"The search failed: {e}. This is not permanent: you may try one "
-                "different search, or answer with what you have.", "api_error")
+                "different search, or call submit_search_report with what you have.", "api_error")
 
         articles = articles[: self.settings.results_per_search]
         refs = self._register(articles)
@@ -267,6 +267,12 @@ class NewsToolbox:
                 for ref, a in zip(refs, articles)
             ],
         }
+        left = max(self.settings.max_searches_per_round - self.searches_this_round, 0)
+        result["searches_left_this_round"] = left
+        result["next_step"] = (
+            "No searches left in this round: call submit_search_report now." if left == 0 else
+            "If these results cover the request, call submit_search_report now. Search again "
+            "only for a clearly different angle that is still missing.")
         if source != "local":
             result.update(self.quota_status())
         if not articles:
@@ -291,17 +297,17 @@ class NewsToolbox:
         if self.blocked:
             return (f"No search made: the news API cannot be used any more in this run "
                     f"({self.blocked}). No further searches are possible. Stop calling "
-                    "search_news and answer with your JSON object, with searching_possible "
-                    "false.", "news_source_unavailable")
+                    "search_news and call submit_search_report with searching_possible false "
+                    "and this error as search_problem.", "news_source_unavailable")
         if self.round > self.settings.max_rounds:
             return (f"No search made: all {self.settings.max_rounds} search rounds of this run "
                     "are used. No further searches are possible. Stop calling search_news and "
-                    "answer with your JSON object, with searching_possible false.",
+                    "call submit_search_report with searching_possible false.",
                     "round_limit_reached")
         limit = self.settings.max_searches_per_round
         if self.searches_this_round >= limit:
             return (f"No search made: the limit of {limit} searches per round is reached. "
-                    "Stop calling search_news in this round and answer with your JSON object.",
+                    "Stop calling search_news in this round and call submit_search_report.",
                     "search_limit_reached")
         return None
 
@@ -314,6 +320,37 @@ class NewsToolbox:
                     f"{self.settings.max_rounds} search rounds.")
         return (f"Searching is possible: {self.settings.max_rounds - self.round} more search "
                 "round(s) left.")
+
+    def submit_search_report(self, interpreted_topic: str, focus_terms: list[str],
+                             grading_criteria: list[str] | None = None, search_notes: str = "",
+                             searching_possible: bool = True, search_problem: str = "") -> dict:
+        """Submit your final answer and end your turn. Call this once, when you are done
+        searching (also when searching failed). Do not write the answer as text.
+
+        Args:
+            interpreted_topic: One sentence: what news the user wants.
+            focus_terms: 3-8 words or short phrases a relevant article would contain.
+            grading_criteria: Extra requirements from the request (time frame, angle, region,
+                exclusions). Empty list if none.
+            search_notes: Short note on what you searched and why.
+            searching_possible: false only if search_news returned round_limit_reached or
+                news_source_unavailable.
+            search_problem: The search tool's error in one sentence, if any; otherwise "".
+
+        Returns:
+            {"status": "received"}, or an error to fix.
+        """
+        call = {"interpreted_topic": interpreted_topic, "focus_terms": focus_terms,
+                "grading_criteria": grading_criteria or [], "search_notes": search_notes,
+                "searching_possible": searching_possible, "search_problem": search_problem}
+        self._log("tool_call", tool="submit_search_report", arguments=call)
+        terms = [t for t in (focus_terms or []) if str(t).strip()]
+        if not (interpreted_topic or "").strip() or not terms:
+            return self._tool_error(
+                "submit_search_report", "interpreted_topic and at least one focus term are "
+                "required. Call submit_search_report again with them.", "invalid_arguments")
+        self._log("tool_result", tool="submit_search_report", status="received")
+        return {"status": "received"}
 
     def round_summary(self, titles: int = 8) -> str:
         """The searches of the current round and what they found, as plain text."""
@@ -346,8 +383,8 @@ class NewsToolbox:
                 found = ", ".join(past["refs"][:10]) or "no articles"
                 return (f"Not searched: this is {kind} as one made in round {past['round']}: "
                         f"{past['query']!r}, which found {found}. Use clearly different "
-                        "keywords, another angle or other dates - or stop searching and answer "
-                        "with the JSON object.")
+                        "keywords, another angle or other dates - or call "
+                        "submit_search_report with what you have.")
         return None
 
     def _tool_error(self, tool: str, message: str, error_type: str = "error") -> dict:
@@ -356,7 +393,7 @@ class NewsToolbox:
 
     # ------------------------------------------------------------ per agent
     def collector_tools(self) -> list[Callable[..., dict]]:
-        return [self.search_news]
+        return [self.search_news, self.submit_search_report]
 
     def analyst_tools(self) -> list[Callable[..., dict]]:
         return []

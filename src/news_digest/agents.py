@@ -29,12 +29,14 @@ Agents are invoked through an `AgentRunner` (specs.py):
 from __future__ import annotations
 
 import copy
+import json
 import time
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Callable, Never
 
-from agent_framework import (Agent, ChatContext, ChatMiddleware, Executor, WorkflowBuilder,
+from agent_framework import (Agent, ChatContext, ChatMiddleware, Executor, FunctionInvocationContext,
+                             FunctionMiddleware, MiddlewareTermination, WorkflowBuilder,
                              WorkflowContext, handler)
 from pydantic import BaseModel
 
@@ -89,7 +91,7 @@ class LehmusAgentRunner:
             # second safeguard next to the toolbox's own per-round search limit:
             # MAF stops running tools after this many calls in one agent turn
             # (best effort, checked after each batch) and forces a text answer
-            cfg["max_function_calls"] = settings.max_searches_per_round + 2
+            cfg["max_function_calls"] = settings.max_searches_per_round + 3   # + submit + slack
             # one tool call at a time: searches share the SQLite connection and quota counter
             cfg["allow_concurrent_invocation"] = False
         self.client = client
@@ -104,7 +106,9 @@ class LehmusAgentRunner:
         options: dict[str, Any] = {"store": False, "temperature": self.settings.llm_temperature}
         if not tools:
             options["response_format"] = spec.output_model
-        middleware = [ModelCallLogger(logger, spec.name)]
+        middleware: list[Any] = [ModelCallLogger(logger, spec.name)]
+        if spec.submit_tool and tools:
+            middleware.append(SubmitEndsTurn(spec.submit_tool))
         try:
             response = await agent.run(message, tools=tools or None, options=options,
                                        middleware=middleware)
@@ -116,6 +120,13 @@ class LehmusAgentRunner:
             options.pop("response_format")
             response = await agent.run(message, options=options, middleware=middleware)
         _log_messages(logger, spec.name, response)
+
+        if spec.submit_tool:
+            submitted = _submitted_answer(response, spec)
+            if submitted is not None:
+                return submitted
+            logger.event("warning", agent=spec.name,
+                         message=f"the agent did not call {spec.submit_tool}; reading its text")
 
         text = _final_text(response)
         if _no_answer(text):
@@ -166,6 +177,46 @@ class LehmusAgentRunner:
                                        middleware=[ModelCallLogger(logger, formatter.name)])
         _log_messages(logger, f"{spec.name}-formatter", response)
         return parse_structured_output(_final_text(response), spec.output_model)
+
+
+class SubmitEndsTurn(FunctionMiddleware):
+    """MAF function middleware: once the agent's submit tool has accepted the answer,
+    end the tool loop (MiddlewareTermination), so the model is not asked again.
+    The agent decided it is done by calling the tool; this only stops the framework
+    from prompting it for more."""
+
+    def __init__(self, tool_name: str):
+        self.tool_name = tool_name
+
+    async def process(self, context: FunctionInvocationContext, call_next: Any) -> None:
+        await call_next()
+        if context.function.name == self.tool_name and '"received"' in _result_text(context.result):
+            raise MiddlewareTermination("answer submitted", result=context.result)
+
+
+def _result_text(result: Any) -> str:
+    if isinstance(result, list):
+        return " ".join(str(getattr(c, "result", None) or getattr(c, "text", None) or c)
+                        for c in result)
+    return json.dumps(result) if isinstance(result, dict) else str(result)
+
+
+def _submitted_answer(response: Any, spec: AgentSpec) -> BaseModel | None:
+    """The arguments of the last accepted submit-tool call, as the output model."""
+    results = {c.call_id: str(c.result) for m in response.messages for c in m.contents
+               if c.type == "function_result"}
+    calls = [c for m in response.messages for c in m.contents
+             if c.type == "function_call" and c.name == spec.submit_tool]
+    for call in reversed(calls):
+        if "received" not in results.get(call.call_id, ""):
+            continue
+        args = call.arguments
+        try:
+            data = json.loads(args) if isinstance(args, str) else dict(args or {})
+            return spec.output_model.model_validate(data)
+        except (ValueError, TypeError):
+            continue
+    return None
 
 
 def _short_text(text: str, limit: int = 80) -> str:

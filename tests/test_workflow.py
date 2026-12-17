@@ -164,14 +164,20 @@ class FakeModel(FunctionInvocationLayer, ChatMiddlewareLayer, BaseChatClient):
                 return ChatResponse(messages=[Message(role="assistant", contents=[
                     Content.from_function_call(call_id="c1", name="search_news",
                                                arguments={"query": "Voltara AND shares"})])])
+            if not self.collector_prose:                    # normal path: submit via tool
+                return ChatResponse(messages=[Message(role="assistant", contents=[
+                    "I have enough articles.",
+                    Content.from_function_call(call_id="s1", name="submit_search_report", arguments={
+                        "interpreted_topic": "Voltara share price",
+                        "focus_terms": ["Voltara", "shares"], "grading_criteria": []})])])
+            if self.collector_prose == "json_text":
+                return reply('Done.\n```json\n{"interpreted_topic": "Voltara share price", '
+                             '"focus_terms": ["Voltara", "shares"], "grading_criteria": []}\n```')
             if self.collector_prose == "broken":
                 return reply('Done: {"interpreted_topic": "x", focus_terms: [}')
             if self.collector_prose == "empty":
                 return ChatResponse(messages=[Message(role="assistant", contents=[])])
-            if self.collector_prose:
-                return reply("I have enough on-topic material. Here is my answer.")
-            return reply('Done.\n```json\n{"interpreted_topic": "Voltara share price", '
-                         '"focus_terms": ["Voltara", "shares"], "grading_criteria": []}\n```')
+            return reply("I have enough on-topic material. Here is my answer.")
         if "**Analyst**" in instructions:
             new_part = user_text.split("New candidate articles", 1)[1]
             refs = sorted(set(re.findall(r'"ref": "(a\d+)"', new_part)))
@@ -196,7 +202,7 @@ def test_workflow_with_maf_agents(settings, loaded_storage, fake_provider):
     assert result.report is not None and result.report.headline == "Voltara shares"
     assert len(result.selected_refs) == 4          # "Voltara AND shares" matches 4 articles
     cfg = runner.client.function_invocation_configuration
-    assert cfg["max_function_calls"] == settings.max_searches_per_round + 2
+    assert cfg["max_function_calls"] == settings.max_searches_per_round + 3
     assert cfg["allow_concurrent_invocation"] is False
     # every request is stateless (store=False) and the tool agents get no response_format
     assert all("store" in r["options"] for r in model.requests)
@@ -215,6 +221,7 @@ def test_workflow_with_maf_agents(settings, loaded_storage, fake_provider):
 @pytest.mark.parametrize("mode,warning", [
     ("broken", "reformatting"),            # broken JSON -> formatter fixes the syntax
     (True, "answer had no JSON"),          # prose only (Lehmus 2026-12-17) -> final-answer call
+    ("json_text", "did not call submit_search_report"),   # JSON as text still accepted
     ("empty", "no final answer"),          # empty answer -> final-answer call
 ])
 def test_unusable_collector_answer_is_recovered(settings, loaded_storage, fake_provider, tmp_path,
@@ -241,7 +248,8 @@ def test_readable_live_log(settings, loaded_storage, fake_provider):
                      "[collector] model answered in", "calls search_news",
                      '[collector] -> search_news({"query": "Voltara AND shares"',
                      "[collector] <- search_news: local, 4 hits, 4 returned",
-                     "[collector] topic: Voltara share price", "[analyst] scores: a01=9",
+                     "[collector] topic: Voltara share price", "[analyst] scores, best first (4 articles):",
+                     " a01  9  about Voltara shares",
                      "[workflow] loop stopped: analyst_sufficient", "[reporter] digest: Voltara shares",
                      "=== run finished: 1 round(s)"):
         assert expected in readable, expected
@@ -251,7 +259,8 @@ def test_readable_live_log(settings, loaded_storage, fake_provider):
     dumps = [json.loads(line) for line in
              result.log_path.with_suffix(".requests.jsonl").read_text().splitlines()]
     first = dumps[0]
-    assert first["direction"] == "request" and first["tools"] == ["search_news"]
+    assert first["direction"] == "request"
+    assert first["tools"] == ["search_news", "submit_search_report"]
     assert any("Voltara" in str(m) for m in first["messages"])
     assert {d["direction"] for d in dumps} == {"request", "response"}
 
@@ -378,3 +387,32 @@ def test_news_source_failure_reaches_maf_agents_as_tool_error(settings, loaded_s
     assert result.stop_reason == "analyst_sufficient"     # the (fake) analyst ended the loop
     assert len(provider.calls) == 1
     assert result.search_problem and result.report is None
+
+
+def test_collector_answer_via_submit_tool_ends_turn(settings, loaded_storage, fake_provider):
+    model = FakeModel()
+    runner = LehmusAgentRunner(settings, client=model)
+    result = run(run_digest("How are Voltara Motors shares doing?", settings, runner=runner,
+                            storage=loaded_storage, provider=fake_provider))
+    collector_calls = [r for r in model.requests if "**Collector**" in r["instructions"]]
+    assert len(collector_calls) == 2          # search, then submit: no model call after submit
+    evs = events(result.log_path)
+    assert any(e["event"] == "tool_call" and e["tool"] == "submit_search_report" for e in evs)
+    out = [e for e in evs if e["event"] == "agent_output" and e["agent"] == "collector"][0]
+    assert out["output"]["focus_terms"] == ["Voltara", "shares"]
+    assert not any(e["event"] == "warning" and e["agent"] == "collector" for e in evs)
+
+
+def test_search_result_shows_budget_and_next_step(settings, loaded_storage, fake_provider, tmp_path):
+    from news_digest.tools import NewsToolbox
+    settings.max_searches_per_round = 2
+    log = RunLogger(tmp_path / "logs", "t")
+    tb = NewsToolbox(settings, loaded_storage, fake_provider, log)
+    first = tb.search_news("Voltara")
+    assert first["searches_left_this_round"] == 1 and "submit_search_report" in first["next_step"]
+    second = tb.search_news("Kestria")
+    assert second["searches_left_this_round"] == 0 and "No searches left" in second["next_step"]
+    bad = tb.submit_search_report("", [])
+    assert bad["error_type"] == "invalid_arguments"
+    assert tb.submit_search_report("topic", ["x"]) == {"status": "received"}
+    log.close()

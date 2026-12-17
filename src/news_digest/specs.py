@@ -26,6 +26,9 @@ class AgentSpec:
     description: str
     prompt_file: str
     output_model: type[BaseModel]
+    #: name of the tool whose call IS the agent's answer (its arguments = output_model);
+    #: calling it successfully ends the agent's turn. None: the answer is the final text.
+    submit_tool: str | None = None
 
     @cached_property
     def instructions(self) -> str:
@@ -43,6 +46,7 @@ COLLECTOR = AgentSpec(
     description="Turns the user's request into news searches and runs them with the search tool.",
     prompt_file="collector-agent.md",
     output_model=CollectorOutput,
+    submit_tool="submit_search_report",
 )
 ANALYST = AgentSpec(
     name="analyst",
